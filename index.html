@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MisbahStore | متجر مصباح</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --blue: #002366;
+            --red: #8b0000;
+            --light: #f8f9fa;
+            --amazon-orange: #febd69;
+            --whatsapp-green: #25d366;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            direction: rtl;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--blue), var(--red));
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        header h1 { margin: 0; font-size: 2.5rem; letter-spacing: 2px; }
+
+        /* FILTER SECTION */
+        .filters {
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filters button {
+            padding: 10px 20px;
+            border: 1px solid var(--blue);
+            background: white;
+            color: var(--blue);
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .filters button.active, .filters button:hover {
+            background: var(--blue);
+            color: white;
+        }
+
+        .cart-toggle-btn {
+            background: var(--amazon-orange) !important;
+            border-color: var(--amazon-orange) !important;
+            color: #111 !important;
+        }
+
+        /* GRID & CARDS */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover { transform: translateY(-10px); }
+
+        .card img { width: 100%; height: 250px; object-fit: cover; }
+
+        .card-body { padding: 15px; text-align: center; }
+
+        .price { color: var(--red); font-size: 1.4rem; font-weight: 800; margin: 10px 0; }
+
+        .btn-group { display: flex; gap: 5px; margin-top: auto; padding: 10px; }
+
+        .btn-group button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .btn-cart { background: #eee; color: #333; }
+        .btn-buy { background: var(--whatsapp-green); color: white; }
+
+        /* CART MODAL (Full Screen on Mobile) */
+        .cart-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            z-index: 1000;
+        }
+
+        .cart-box {
+            position: fixed;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            width: 90%; max-width: 500px;
+            max-height: 80vh;
+            border-radius: 15px;
+            padding: 25px;
+            overflow-y: auto;
+            z-index: 1001;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+
+        .checkout-form input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .total-price-box {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background: #fff8e1;
+            border: 1px dashed var(--amazon-orange);
+        }
+
+        .btn-confirm {
+            background: var(--whatsapp-green);
+            color: white;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* WHATSAPP FLOATING */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 25px; right: 25px;
+            background: var(--whatsapp-green);
+            color: white;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-decoration: none;
+            z-index: 999;
+        }
+
+        .badge {
+            background: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 12px;
+            position: absolute;
+            top: -5px; right: -5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1><i class="fas fa-shopping-bag"></i> MISBAHSTORE</h1>
+    <p>أفضل جودة بأحسن ثمن في المغرب 🇲🇦</p>
+</header>
+
+<div class="filters">
+    <button class="active" onclick="filter('all', this)">الكل</button>
+    <button onclick="filter('tshirt', this)">T-shirts</button>
+    <button onclick="filter('pants', this)">Pants</button>
+    <button onclick="filter('cap', this)">Caps</button>
+    <button class="cart-toggle-btn" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart"></i> السلة 
+        <span id="cartBadge" class="badge">0</span>
+    </button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Modal السلة -->
+<div id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+<div id="cartBox" class="cart-box" style="display:none;">
+    <h2 style="text-align: center;"><i class="fas fa-shopping-cart"></i> سلة المشتريات</h2>
+    <div id="cartList"></div>
+    
+    <div class="total-price-box">
+        المجموع الإجمالي: <span id="total">0</span> DH
+    </div>
+
+    <div class="checkout-form">
+        <h3><i class="fas fa-user-edit"></i> معلومات التوصيل</h3>
+        <input type="text" id="custName" placeholder="الاسم الكامل">
+        <input type="tel" id="custPhone" placeholder="رقم الهاتف (واتساب)">
+        <input type="text" id="custCity" placeholder="المدينة">
+        
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">
+            <i class="fas fa-info-circle"></i> الدفع عند الاستلام (COD) متاح لجميع المدن.
+        </p>
+
+        <button class="btn-confirm" onclick="checkout()">
+            <i class="fab fa-whatsapp"></i> تأكيد الطلب عبر واتساب
+        </button>
+        <button onclick="toggleCart()" style="background:none; border:none; width:100%; color:#999; margin-top:10px; cursor:pointer;">إغلاق</button>
+    </div>
+</div>
+
+<a class="whatsapp-float" href="https://wa.me/212709638822" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+<script>
+const products = [];
+const types = ['tshirt', 'pants', 'cap'];
+const images = {
+    tshirt: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500",
+    pants: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=500",
+    cap: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=500"
+};
+
+// توليد المنتجات
+for(let i=1; i<=30; i++) {
+    let type = types[i % 3];
+    products.push({
+        name: `منتج عصري #${i}`,
+        type: type,
+        price: 200 + (i * 10),
+        img: images[type]
+    });
+}
+
+function display(list) {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = list.map(p => `
+        <div class="card">
+            <img src="${p.img}" loading="lazy">
+            <div class="card-body">
+                <h3>${p.name}</h3>
+                <p class="price">${p.price} DH</p>
+            </div>
+            <div class="btn-group">
+                <button class="btn-cart" onclick="addToCart('${p.name}', ${p.price})">
+                    <i class="fas fa-cart-plus"></i> +
+                </button>
+                <button class="btn-buy" onclick="quickBuy('${p.name}')">
+                    <i class="fab fa-whatsapp"></i> اطلب الآن
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filter(type, btn) {
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if(type === 'all') display(products);
+    else display(products.filter(p => p.type === type));
+}
+
+let cart = [];
+
+function addToCart(name, price) {
+    cart.push({name, price});
+    updateCartUI();
+    // هزّة خفيفة لزر السلة باش يلاحظ الكليان
+    const cartBtn = document.querySelector('.cart-toggle-btn');
+    cartBtn.style.transform = "scale(1.1)";
+    setTimeout(() => cartBtn.style.transform = "scale(1)", 200);
+}
+
+function updateCartUI() {
+    const list = document.getElementById("cartList");
+    const badge = document.getElementById("cartBadge");
+    const totalEl = document.getElementById("total");
+    
+    list.innerHTML = cart.map((item, index) => `
+        <div class="cart-item">
+            <span>${item.name}</span>
+            <b>${item.price} DH</b>
+            <button onclick="removeItem(${index})" style="color:red; background:none; border:none; cursor:pointer;">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `).join('');
+
+    let total = cart.reduce((sum, item) => sum + item.price, 0);
+    totalEl.innerText = total;
+    badge.innerText = cart.length;
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    updateCartUI();
+}
+
+function toggleCart() {
+    const box = document.getElementById("cartBox");
+    const overlay = document.getElementById("cartOverlay");
+    const isVisible = box.style.display === "block";
+    box.style.display = isVisible ? "none" : "block";
+    overlay.style.display = isVisible ? "none" : "block";
+}
+
+function quickBuy(name) {
+    const msg = encodeURIComponent(`سلام MisbahStore، بغيت نطلب هاد المنتج: ${name}`);
+    window.open(`https://wa.me/212709638822?text=${msg}`);
+}
+
+function checkout() {
+    const name = document.getElementById('custName').value;
+    const phone = document.getElementById('custPhone').value;
+    const city = document.getElementById('custCity').value;
+
+    if(!name || !phone || !city) {
+        alert("عافاك عمر معلومات التوصيل كاملة");
+        return;
+    }
+
+    if(cart.length === 0) {
+        alert("السلة خاوية!");
+        return;
+    }
+
+    let items = cart.map(i => `- ${i.name} (${i.price}DH)`).join('\n');
+    let total = cart.reduce((s, i) => s + i.price, 0);
+    
+    const message = `*طلب جديد من المتجر* 🛍\n\n` +
+                    `*المعلومات:* \n` +
+                    `👤 الاسم: ${name}\n` +
+                    `📞 الهاتف: ${phone}\n` +
+                    `📍 المدينة: ${city}\n\n` +
+                    `*الطلبية:* \n${items}\n\n` +
+                    `*المجموع النهائي: ${total} DH*`;
+
+    window.open(`https://wa.me/212709638822?text=${encodeURIComponent(message)}`);
+    
+    cart = [];
+    updateCartUI();
+    toggleCart();
+}
+
+// البدء
+display(products);
+</script>
+
+</body>
+</html>
